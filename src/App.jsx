@@ -9,7 +9,7 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showSignup, setShowSignup] = useState(false);
   const [allUsers, setAllUsers] = useState([]);
-  const [courses, setCourses] = useState(["Art", "Graphic Design", "Drama"]); 
+  const [courses, setCourses] = useState(["Art", "Graphic Design", "Drama"]);
   const [announcements, setAnnouncements] = useState([]);
   const [messages, setMessages] = useState([]);
 
@@ -24,7 +24,7 @@ function App() {
     localStorage.setItem("users", JSON.stringify(allUsers));
   }, [allUsers]);
 
-  // ===== Auth Handlers =====
+  // ===== Auth =====
   const handleLogin = ({ email, password }, role) => {
     if (email === "admin@gmail.com" && password === "Admin321") {
       setCurrentUser({ email, role: "admin", name: "Admin" });
@@ -38,21 +38,18 @@ function App() {
   };
 
   const handleSignup = ({ name, email, password }, role) => {
-    const newUser = { name, email, password, role };
+    const newUser = { name, email, password, role, enrolledCourses: [] };
     setAllUsers([...allUsers, newUser]);
     setCurrentUser(newUser);
   };
 
-  // ===== Logout Handler =====
+  // ===== Logout =====
   const handleLogout = () => {
     setCurrentUser(null);
     setShowSignup(false);
-    // Optionally reset other states if needed
-    // setMessages([]);
-    // setAnnouncements([]);
   };
 
-  // ===== Course Handlers =====
+  // ===== Courses =====
   const addCourse = (course) => {
     if (!course.trim()) return;
     setCourses([...courses, course]);
@@ -60,6 +57,23 @@ function App() {
 
   const removeCourse = (index) => {
     setCourses(courses.filter((_, i) => i !== index));
+  };
+
+  // ===== Enroll course for student =====
+  const enrollCourse = (course) => {
+    if (!currentUser || currentUser.role !== "student") return;
+
+    setAllUsers(allUsers.map(u => 
+      u.email === currentUser.email
+        ? { ...u, enrolledCourses: [...(u.enrolledCourses || []), course] }
+        : u
+    ));
+
+    // Update currentUser state
+    setCurrentUser(prev => ({
+      ...prev,
+      enrolledCourses: [...(prev.enrolledCourses || []), course]
+    }));
   };
 
   // ===== Routing =====
@@ -108,6 +122,8 @@ function App() {
           user={currentUser}
           handleLogout={handleLogout}
           courses={courses}
+          enrolledCourses={currentUser.enrolledCourses || []}
+          enrollCourse={enrollCourse}
           announcements={announcements}
           messages={messages}
           addMessage={(m) => setMessages([...messages, m])}
