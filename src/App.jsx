@@ -13,6 +13,9 @@ function App() {
   const [announcements, setAnnouncements] = useState([]);
   const [messages, setMessages] = useState([]);
 
+  // ✅ State for student enrollments
+  const [enrolledCourses, setEnrolledCourses] = useState([]);
+
   // Load users from localStorage
   useEffect(() => {
     const storedUsers = JSON.parse(localStorage.getItem("users")) || [];
@@ -38,7 +41,11 @@ function App() {
   };
 
   const handleSignup = ({ name, email, password }, role) => {
-    const newUser = { name, email, password, role, enrolledCourses: [] };
+    if (!name || !email || !password) {
+      alert("Please fill all fields");
+      return;
+    }
+    const newUser = { name, email, password, role };
     setAllUsers([...allUsers, newUser]);
     setCurrentUser(newUser);
   };
@@ -49,7 +56,7 @@ function App() {
     setShowSignup(false);
   };
 
-  // ===== Courses =====
+  // ===== Course Management =====
   const addCourse = (course) => {
     if (!course.trim()) return;
     setCourses([...courses, course]);
@@ -59,21 +66,11 @@ function App() {
     setCourses(courses.filter((_, i) => i !== index));
   };
 
-  // ===== Enroll course for student =====
+  // ===== Enroll Student =====
   const enrollCourse = (course) => {
-    if (!currentUser || currentUser.role !== "student") return;
-
-    setAllUsers(allUsers.map(u => 
-      u.email === currentUser.email
-        ? { ...u, enrolledCourses: [...(u.enrolledCourses || []), course] }
-        : u
-    ));
-
-    // Update currentUser state
-    setCurrentUser(prev => ({
-      ...prev,
-      enrolledCourses: [...(prev.enrolledCourses || []), course]
-    }));
+    if (!enrolledCourses.includes(course)) {
+      setEnrolledCourses([...enrolledCourses, course]);
+    }
   };
 
   // ===== Routing =====
@@ -122,8 +119,8 @@ function App() {
           user={currentUser}
           handleLogout={handleLogout}
           courses={courses}
-          enrolledCourses={currentUser.enrolledCourses || []}
-          enrollCourse={enrollCourse}
+          enrolledCourses={enrolledCourses} // ✅ Pass enrolled courses
+          enrollCourse={enrollCourse}       // ✅ Pass enroll function
           announcements={announcements}
           messages={messages}
           addMessage={(m) => setMessages([...messages, m])}
